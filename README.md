@@ -10,7 +10,7 @@
 
 [![GitHub Stars](https://img.shields.io/github/stars/jangviktor-web/nihaixia?style=for-the-badge&color=yellow&label=Stars)](https://github.com/jangviktor-web/nihaixia/stargazers)
 [![版本](https://img.shields.io/badge/版本-v2.3.4-blue?style=for-the-badge)](https://github.com/jangviktor-web/nihaixia/releases)
-[![License](https://img.shields.io/badge/协议-MulanPSL--2.0-green?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/协议-MulanPSL--2.0-green?style=for-the-badge)](https://spdx.org/licenses/MulanPSL-2.0.html)
 [![Agent Skills Standard](https://img.shields.io/badge/Agent%20Skills%20Standard-Ready-orange?style=for-the-badge&logo=openai&logoColor=white)]()
 [![Multi-Runtime](https://img.shields.io/badge/Multi--Runtime-5个-purple?style=for-the-badge)](#安装)
 
@@ -133,6 +133,20 @@ cp -r nihaixia/ ~/.openclaw/skills/nihaixia/
 
 
 ---
+
+## 运行入口与离线检查
+
+默认入口为 [SKILL.md](SKILL.md)。支持自定义入口和按章节读取的 Agent 可选用 [SKILL.runtime.md](SKILL.runtime.md)，先加载必要规则，再按主题查阅资料。两种入口使用相同的本地检索器和回答规则。请保留完整仓库目录。
+
+[内容清单](content-manifest.json) 记录版本、公开统计、模块和检索依赖。更新资料后，在仓库根目录用 Python 3.9 或更高版本运行以下检查，无需联网。
+
+```bash
+python3 scripts/check_content_integrity.py
+python3 -m unittest discover -s tests
+python3 scripts/nishi_retrieve.py --selftest
+```
+
+第一条命令检查本地链接、模块、检索依赖和版本声明，并复核内经篇目、结构化医案及分类条目编号。检索器的自检由第三条命令单独执行。
 
 ## 功能矩阵
 
@@ -399,17 +413,22 @@ cp -r nihaixia/ ~/.openclaw/skills/nihaixia/
 
 ```
 nihaixia/
-├── SKILL.md                    # 主技能文件（107KB/1,548行，含开阖枢图/原穴全表等六大速查块+角色规则+剂量体系）
+├── SKILL.md                    # 默认入口，含检索协议、角色规则与回答流程
+├── SKILL.runtime.md            # 可选的按需加载入口
+├── content-manifest.json       # 版本、统计、模块与检索依赖
+├── scripts/check_content_integrity.py  # 离线内容检查
+├── scripts/nishi_retrieve.py   # 本地检索器
+├── data/                       # 检索索引及结构化数据
 ├── expression_style.md         # 倪海厦口语表达 DNA（嚎用法/反问互动/断言收束）
 ├── distilled_cases.md          # 243 例分类叙事医案合并版
 ├── index.html                  # 详情页
 ├── logo.jpg                    # 项目 Logo
-├── modules/                    # 14 个知识模块
+├── modules/                    # 14 个主模块和重症专题目录
 │   ├── 01_shanghan_sun.md      # 伤寒论太阳病篇（条文1-129 逐条解读）
 │   ├── 02_shanghan_other.md    # 伤寒论阳明/少阳/太阴/少阴/厥阴
 │   ├── 03_yian.md              # 医案集（410 例）
 │   ├── 04_jingui.md            # 金匮要略 23 篇完整解读
-│   ├── 05_huangdi_neijing.md   # 黄帝内经 72 篇 + 上古天真论
+│   ├── 05_huangdi_neijing.md   # 金匮要略第 5 至 7 篇
 │   ├── 06_liangdong.md         # 梁冬对话全文
 │   ├── 07_bimen_hantang.md     # 闭门课 + 汉唐文章
 │   ├── 08_huangdi_detail.md    # 黄帝内经讲义详细篇目（461 页）
@@ -418,15 +437,16 @@ nihaixia/
 │   ├── 11_zhongjing_xinfa.md   # 仲景心法（剂量学+手诊+七癌同源）
 │   ├── 12_stanford_jingfang.md # 斯坦福演讲+经方妙用+弟子经验
 │   ├── 13_shanghan_quebing.md  # 伤寒论条文补齐（太阳下篇+阳明篇）
-│   └── 14_yijinjing_bidu.md    # 易筋经 + 五脏逼毒法
-├── cases/                      # 医案库（1,500+ 条）
+│   ├── 14_yijinjing_bidu.md    # 易筋经 + 五脏逼毒法
+│   └── 15_critical_illness/    # 重症专题（含前言共 7 篇）
+├── cases/                      # 结构化表与 243 条分类叙事
 │   ├── 00_merged_table.md      # 1,257 例全量结构化医案表（12列：诊断/病机/方剂/针灸/疗程/观点）
 │   ├── 01_cancer.md            # 147 个癌症医案
 │   ├── 02_cardiovascular.md    # 22 个心血管医案
 │   ├── 03_metabolic.md         # 12 个代谢病医案
 │   ├── 04_autoimmune.md        # 2 个自身免疫医案
 │   ├── 05_neurological.md      # 3 个神经精神医案
-│   └── 06_other.md             # 59 个其他医案
+│   └── 06_other.md             # 57 条其他分类叙事
 ├── references/
 │   ├── distilled/              # 蒸馏速查层（6 文件）
 │   │   ├── 01-six-meridian-formulas.md # 六经辨证诊断公式（966 行）

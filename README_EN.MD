@@ -11,7 +11,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/jangviktor-web/nihaixia?style=for-the-badge&color=yellow&label=Stars)](https://github.com/jangviktor-web/nihaixia/stargazers)
 [![Version](https://img.shields.io/badge/version-v2.3.4-blue?style=for-the-badge)](https://github.com/jangviktor-web/nihaixia/releases)
 [![TCM Mind Distiller](https://img.shields.io/badge/TCM_Mind_Distiller-v4.4.0-red?style=for-the-badge)](https://github.com/jangviktor-web/tcm-distiller)
-[![License](https://img.shields.io/badge/license-MulanPSL--2.0-green?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/license-MulanPSL--2.0-green?style=for-the-badge)](https://spdx.org/licenses/MulanPSL-2.0.html)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-Ready-orange?style=for-the-badge&logo=anthropic&logoColor=white)]()
 [![Platforms](https://img.shields.io/badge/platforms-5-purple?style=for-the-badge)](#installation)
 

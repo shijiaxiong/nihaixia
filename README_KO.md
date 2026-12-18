@@ -10,7 +10,7 @@
 
 [![GitHub Stars](https://img.shields.io/github/stars/jangviktor-web/nihaixia?style=for-the-badge&color=yellow&label=Stars)](https://github.com/jangviktor-web/nihaixia/stargazers)
 [![버전](https://img.shields.io/badge/버전-v2.3.4-blue?style=for-the-badge)](https://github.com/jangviktor-web/nihaixia/releases)
-[![License](https://img.shields.io/badge/라이선스-MulanPSL--2.0-green?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/라이선스-MulanPSL--2.0-green?style=for-the-badge)](https://spdx.org/licenses/MulanPSL-2.0.html)
 [![Agent Skills Standard](https://img.shields.io/badge/Agent%20Skills%20Standard-Ready-orange?style=for-the-badge)]()
 [![Multi-Runtime](https://img.shields.io/badge/멀티%20런타임-5종-purple?style=for-the-badge)](#빠른-설치)
 
