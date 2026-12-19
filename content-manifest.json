@@ -11,11 +11,22 @@
     "distilled_characters": "3.5M"
   },
   "controlled_files": [
-    "SKILL.md", "SKILL.runtime.md", "expression_style.md",
-    "README.md", "README_EN.MD", "README_JA.md", "README_KO.md", "index.html",
-    "distilled_cases.md", "cases/00_merged_table.md", "cases/01_cancer.md",
-    "cases/02_cardiovascular.md", "cases/03_metabolic.md", "cases/04_autoimmune.md",
-    "cases/05_neurological.md", "cases/06_other.md"
+    "SKILL.md",
+    "SKILL.runtime.md",
+    "expression_style.md",
+    "README.md",
+    "README_EN.MD",
+    "README_JA.md",
+    "README_KO.md",
+    "index.html",
+    "distilled_cases.md",
+    "cases/00_merged_table.md",
+    "cases/01_cancer.md",
+    "cases/02_cardiovascular.md",
+    "cases/03_metabolic.md",
+    "cases/04_autoimmune.md",
+    "cases/05_neurological.md",
+    "cases/06_other.md"
   ],
   "modules": [
     "modules/01_shanghan_sun.md",
@@ -41,36 +52,66 @@
     "modules/15_critical_illness/6.肝癌.md"
   ],
   "retriever_files": [
-    "scripts/nishi_retrieve.py", "data/classic_index.json.gz",
-    "data/acupoints.json", "data/acupuncture.json", "data/ear_points.json",
-    "data/critical_illness_index.json", "data/disease_alias_index.json",
-    "data/formula_index.json", "data/formulas.json", "data/herbs.json", "data/t2s.json"
+    "scripts/nishi_retrieve.py",
+    "data/classic_index.json.gz",
+    "data/acupoints.json",
+    "data/acupuncture.json",
+    "data/ear_points.json",
+    "data/critical_illness_index.json",
+    "data/disease_alias_index.json",
+    "data/formula_index.json",
+    "data/formulas.json",
+    "data/herbs.json",
+    "data/t2s.json"
   ],
   "expected_strings": {
     "SKILL.md": [
-      "version: \"{version}\"", "伤寒论{shanghan_entries}条全", "金匮{jingui_chapters}篇",
-      "黄帝内经{neijing_chapters}篇", "神农本草经{bencao_items}种",
-      "{clinical_cases}例全量结构化医案", "{categorized_cases}例分类叙事医案",
-      "## 检索协议", "### 回答安全策略", "## 诚实边界", "scripts/nishi_retrieve.py"
+      "version: \"{version}\"",
+      "伤寒论{shanghan_entries}条全",
+      "金匮{jingui_chapters}篇",
+      "黄帝内经{neijing_chapters}篇",
+      "神农本草经{bencao_items}种",
+      "{clinical_cases}例全量结构化医案",
+      "{categorized_cases}例分类叙事医案",
+      "## 检索协议",
+      "### 回答安全策略",
+      "## 诚实边界",
+      "scripts/nishi_retrieve.py"
     ],
     "SKILL.runtime.md": [
-      "version: \"{version}\"", "(SKILL.md)", "检索协议", "回答安全策略", "诚实边界",
-      "python3 scripts/nishi_retrieve.py", "(cases/00_merged_table.md)"
+      "version: \"{version}\"",
+      "(SKILL.md)",
+      "检索协议",
+      "回答安全策略",
+      "诚实边界",
+      "python3 scripts/nishi_retrieve.py",
+      "(cases/00_merged_table.md)"
     ],
     "README.md": [
-      "版本-v{version}-", "{shanghan_entries}条伤寒论", "{jingui_chapters}篇金匮",
-      "{neijing_chapters}篇黄帝内经", "{bencao_items}种本草",
+      "版本-v{version}-",
+      "{shanghan_entries}条伤寒论",
+      "{jingui_chapters}篇金匮",
+      "{neijing_chapters}篇黄帝内经",
+      "{bencao_items}种本草",
       "{clinical_cases:,}例结构化医案+{categorized_cases}例叙事",
-      "{source_pages:,}页讲义", "{distilled_characters}字精萃"
+      "{source_pages:,}页讲义",
+      "{distilled_characters}字精萃"
     ],
     "index.html": [
-      "v{version} · Claude Code", "{source_pages:,} 页原始讲义", "{distilled_characters} 字精萃",
-      ">{shanghan_entries}</span><h4>伤寒论", ">{jingui_chapters}</span><h4>金匮要略",
-      ">{neijing_chapters}</span><h4>黄帝内经", ">{bencao_items}</span><h4>神农本草经",
-      ">{clinical_cases:,}</span><h4>医案集", ">{categorized_cases}</span><h4>分类医案"
+      "v{version} · Claude Code",
+      "{source_pages:,} 页原始讲义",
+      "{distilled_characters} 字精萃",
+      ">{shanghan_entries}</span><h4>伤寒论",
+      ">{jingui_chapters}</span><h4>金匮要略",
+      ">{neijing_chapters}</span><h4>黄帝内经",
+      ">{bencao_items}</span><h4>神农本草经",
+      ">{clinical_cases:,}</span><h4>医案集",
+      ">{categorized_cases}</span><h4>分类医案"
     ]
   },
   "forbidden_strings": [
-    "SKILL.full.md", "09-shanghan-taiyang.md", "10-shanghan-taiyang-2to8.md"
+    "SKILL.full.md",
+    "09-shanghan-taiyang.md",
+    "10-shanghan-taiyang-2to8.md"
   ]
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""离线核对内容清单、运行入口、资料链接和可从正文复算的统计。"""
+"""离线核对内容清单、运行入口、资料链接、篇目导航行号、编码洁净度和可从正文复算的统计。"""
 
 import json
 import re
@@ -12,8 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKDOWN_LINK = re.compile(r"""\]\(\s*<?([^\s<>)]+)>?(?:\s+["'][^"']*["'])?\s*\)""")
 HTML_LINK = re.compile(r"""<(?:a|img|source|link|script)\b[^>]*?\s(?:href|src)=["']([^"']+)["']""", re.I)
 # 06_other.md 内有两个编号为 1 的小标题。只有带日期字段的标题才是独立条目。
-NARRATIVE_ID = re.compile(r"^### (\d+)\..*\n- \*\*日期", re.M)
+NARRATIVE_ID = re.compile(r"^### (\d+)\..*\r?\n- \*\*日期", re.M)
 TABLE_ID = re.compile(r"^\|\s*(\d+)\s*\|", re.M)
+OCR_GARBAGE = re.compile(r"[\u0600-\u06ff\u0800-\u083f\ufffd]")
+STALE_SKILL_LINE_REF = re.compile(r"第486/490/491条|按486-491")
 
 
 def validate_local_links(root: Path, name: str, content: str) -> list[str]:
@@ -57,6 +59,70 @@ def validate_counts(contents: dict[str, str], stats: dict) -> list[str]:
     return errors
 
 
+def validate_skill_navigation(contents: dict[str, str]) -> list[str]:
+    errors = []
+    skill = contents.get("SKILL.md")
+    if not skill:
+        return errors
+
+    for match in STALE_SKILL_LINE_REF.finditer(skill):
+        line = skill.count("\n", 0, match.start()) + 1
+        errors.append(f"SKILL.md:{line} 存在失效的旧版物理行号引用 {match.group(0)}")
+
+    line_cache: dict[str, list[str]] = {}
+
+    def lines_of(rel: str) -> list[str]:
+        if rel not in line_cache:
+            line_cache[rel] = contents[rel].splitlines() if rel in contents else []
+        return line_cache[rel]
+
+    if "## G. 金匮篇目导航" in skill and "## G2. 黄帝内经篇目导航" in skill:
+        g_sec = skill.split("## G. 金匮篇目导航", 1)[1].split("## G2. 黄帝内经篇目导航", 1)[0]
+        for m in re.finditer(
+            r"^\|\s*(第[一二三四五六七八九十]+)\s*\|\s*([^|]+?)\s*\|\s*(modules/\S+?)\s*\|\s*(\d+)\s*\|",
+            g_sec,
+            re.M,
+        ):
+            num, title, rel, lno = m.group(1).strip(), m.group(2).strip(), m.group(3).strip(), int(m.group(4))
+            if rel not in contents:
+                continue
+            target_lines = lines_of(rel)
+            actual = target_lines[lno - 1].strip() if 1 <= lno <= len(target_lines) else ""
+            if not (actual.startswith("## ") and actual.endswith(num)):
+                errors.append(f"SKILL.md 金匮导航 {num}（{title}）指向 {rel}:{lno} 已偏移（实际为 {actual!r}）")
+
+    hd_rel = "modules/08_huangdi_detail.md"
+    if hd_rel in contents and "## G2. 黄帝内经篇目导航" in skill and "## H. 医案导航" in skill:
+        hd_lines = lines_of(hd_rel)
+        g2_sec = skill.split("## G2. 黄帝内经篇目导航", 1)[1].split("## H. 医案导航", 1)[0]
+        for row in g2_sec.splitlines():
+            if not row.startswith("|") or "篇名" in row or "---" in row:
+                continue
+            cells = [c.strip() for c in row.strip().strip("|").split("|")]
+            for j in range(0, len(cells) - 1, 2):
+                pname, lstr = cells[j], cells[j + 1]
+                if not pname or not lstr.isdigit():
+                    continue
+                lno = int(lstr)
+                actual = hd_lines[lno - 1].strip() if 1 <= lno <= len(hd_lines) else ""
+                pat = re.compile(rf"^## 【人纪·黄帝内经】{re.escape(pname)}篇?$")
+                if not pat.match(actual):
+                    errors.append(f"SKILL.md 内经导航「{pname}」指向 {hd_rel}:{lno} 已偏移（实际为 {actual!r}）")
+
+    return errors
+
+
+def validate_clean_encoding(contents: dict[str, str]) -> list[str]:
+    errors = []
+    for name, text in contents.items():
+        match = OCR_GARBAGE.search(text)
+        if match:
+            line = text.count("\n", 0, match.start()) + 1
+            code = f"U+{ord(match.group(0)):04X}"
+            errors.append(f"{name}:{line} 含 OCR 异常乱码字符 {code}")
+    return errors
+
+
 def validate_repository(root: Path) -> list[str]:
     manifest = json.loads((root / "content-manifest.json").read_text(encoding="utf-8"))
     stats = manifest["statistics"]
@@ -80,6 +146,13 @@ def validate_repository(root: Path) -> list[str]:
             if value in text:
                 errors.append(f"{name} 仍引用已移除文件 {value}")
 
+    rn_dir = root / "release_notes"
+    if rn_dir.is_dir():
+        for path in sorted(rn_dir.glob("*.md")):
+            rel = path.relative_to(root).as_posix()
+            if rel not in contents:
+                errors.extend(validate_local_links(root, rel, path.read_text(encoding="utf-8")))
+
     for path in sorted((root / "modules").rglob("*.md")):
         name = path.relative_to(root).as_posix()
         if name not in modules:
@@ -98,6 +171,8 @@ def validate_repository(root: Path) -> list[str]:
             if expected not in contents[name]:
                 errors.append(f"{name} 缺少声明 {expected}")
     errors.extend(validate_counts(contents, stats))
+    errors.extend(validate_skill_navigation(contents))
+    errors.extend(validate_clean_encoding(contents))
     return errors
 
 

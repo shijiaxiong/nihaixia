@@ -3,11 +3,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scripts.apply_local_fixes import apply_all_fixes
 from scripts.check_content_integrity import (
     ROOT,
+    validate_clean_encoding,
     validate_counts,
     validate_local_links,
     validate_repository,
+    validate_skill_navigation,
 )
 
 
@@ -100,6 +103,67 @@ class IntegrityTests(unittest.TestCase):
         data = {"modules/08_huangdi_detail.md": text}
         self.assertEqual(validate_counts(data, {"neijing_chapters": 1}), [])
         self.assertTrue(validate_counts(data, {"neijing_chapters": 2}))
+
+    def test_skill_navigation_drift_and_stale_line_refs_are_caught(self):
+        contents = {
+            "SKILL.md": (
+                "执行第486/490/491条\n"
+                "## G. 金匮篇目导航\n"
+                "| 篇 | 篇名 | 文件 | 行号 |\n|---|---|---|---:|\n"
+                "| 第一 | 藏府经络先后病 | modules/04_jingui.md | 1 |\n"
+                "## G2. 黄帝内经篇目导航\n"
+                "| 篇名 | 行号 | 篇名 | 行号 |\n|---|---:|---|---:|\n"
+                "| 上古天真论 | 1 | 四气调神大论 | 3 |\n"
+                "## H. 医案导航\n"
+            ),
+            "modules/04_jingui.md": "前言\n## 藏府经络先后病脉证第一\n",
+            "modules/08_huangdi_detail.md": "前言\n## 【人纪·黄帝内经】上古天真论篇\n## 【人纪·黄帝内经】四气调神大论篇\n",
+        }
+        errors = validate_skill_navigation(contents)
+        self.assertEqual(len(errors), 3)
+        self.assertTrue(any("486/490/491" in e for e in errors))
+        self.assertTrue(any("金匮导航" in e for e in errors))
+        self.assertTrue(any("内经导航" in e for e in errors))
+
+    def test_ocr_garbage_characters_are_caught(self):
+        errors = validate_clean_encoding({"cases/00_merged_table.md": "天花粉五\u0600钱\n左\u0802侠谿"})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("U+0600", errors[0])
+
+    def test_apply_local_fixes_is_idempotent_and_repairs_drift(self):
+        (self.root / "modules").mkdir()
+        (self.root / "cases").mkdir()
+        (self.root / "release_notes").mkdir()
+        (self.root / "modules/04_jingui.md").write_text("前言\n## 藏府经络先后病脉证第一\n", encoding="utf-8")
+        (self.root / "modules/08_huangdi_detail.md").write_text(
+            "前言\n## 【人纪·黄帝内经】上古天真论篇\n## 【人纪·黄帝内经】四气调神大论篇\n",
+            encoding="utf-8",
+        )
+        (self.root / "cases/00_merged_table.md").write_text("| 1 | 细辛\u0600二钱 |\n", encoding="utf-8")
+        (self.root / "SKILL.runtime.md").write_text(
+            'version: "2.3.0"\n(modules/04_jingui.md)\n(modules/08_huangdi_detail.md)\n',
+            encoding="utf-8",
+        )
+        (self.root / "SKILL.md").write_text(
+            'version: "2.3.5"\n执行第486/490/491条\n'
+            "## G. 金匮篇目导航\n| 篇 | 篇名 | 文件 | 行号 |\n|---|---|---|---:|\n"
+            "| 第一 | 藏府经络先后病 | modules/04_jingui.md | 1 |\n"
+            "## G2. 黄帝内经篇目导航\n| 篇名 | 行号 | 篇名 | 行号 |\n|---|---:|---|---:|\n"
+            "| 上古天真论 | 1 | 四气调神大论 | 1 |\n"
+            "## H. 医案导航\n",
+            encoding="utf-8",
+        )
+        (self.root / "README.md").write_text("[![License](https://example.org/b)](LICENSE)\n", encoding="utf-8")
+        (self.root / "release_notes/v2.3.3.md").write_text("[中文](README.md)\n", encoding="utf-8")
+        self.manifest["controlled_files"] = ["README.md", "SKILL.md", "SKILL.runtime.md", "cases/00_merged_table.md"]
+        self.manifest["statistics"] = {"neijing_chapters": 1, "clinical_cases": 1}
+        (self.root / "content-manifest.json").write_text(json.dumps(self.manifest), encoding="utf-8")
+
+        changed = apply_all_fixes(self.root, check_only=False)
+        self.assertTrue(changed)
+        # 第二次运行应完全幂等（无任何文件再被改动）
+        self.assertEqual(apply_all_fixes(self.root, check_only=False), [])
+        self.assertEqual(validate_repository(self.root), [])
 
 
 if __name__ == "__main__":
