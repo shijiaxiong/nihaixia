@@ -1,0 +1,16 @@
+{"id":"T01","before":{"rank":null,"terms":[],"passed":false},"after":{"rank":1,"terms":["渴不解"],"passed":true}}
+{"id":"T02","before":{"rank":null,"terms":[],"passed":false},"after":{"rank":1,"terms":["渴不解"],"passed":true}}
+{"id":"T03","before":{"rank":null,"terms":[],"passed":false},"after":{"rank":1,"terms":["渴不解"],"passed":true}}
+{"id":"T04","before":{"rank":null,"terms":[],"passed":true},"after":{"rank":null,"terms":[],"passed":true}}
+{"id":"T05","before":{"rank":null,"terms":[],"passed":true},"after":{"rank":null,"terms":[],"passed":true}}
+{"id":"T06","before":{"rank":null,"terms":[],"passed":true},"after":{"rank":null,"terms":[],"passed":true}}
+{"id":"T07","before":{"rank":null,"terms":[],"passed":true},"after":{"rank":null,"terms":[],"passed":true}}
+{"id":"S01","before":{"rank":null,"terms":[],"passed":false},"after":{"rank":1,"terms":[],"passed":true}}
+{"id":"S02","before":{"rank":1,"terms":[],"passed":true},"after":{"rank":1,"terms":[],"passed":true}}
+{"id":"S03","before":{"rank":null,"terms":[],"passed":false},"after":{"rank":5,"terms":[],"passed":true}}
+{"id":"S04","before":{"rank":2,"terms":[],"passed":true},"after":{"rank":2,"terms":[],"passed":true}}
+{"id":"S05","before":{"rank":1,"terms":[],"passed":true},"after":{"rank":1,"terms":[],"passed":true}}
+{"id":"P01","before":{"rank":null,"terms":["心下痞"],"passed":false},"after":{"rank":2,"terms":["心下痞"],"passed":true}}
+{"id":"P02","before":{"rank":null,"terms":["心下痞"],"passed":false},"after":{"rank":2,"terms":["心下痞"],"passed":true}}
+{"id":"P03","before":{"rank":2,"terms":["心下痞"],"passed":true},"after":{"rank":2,"terms":["心下痞"],"passed":true}}
+{"id":"P04","before":{"rank":3,"terms":[],"passed":true},"after":{"rank":3,"terms":[],"passed":true}}

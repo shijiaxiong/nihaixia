@@ -1712,5 +1712,13 @@ def main(argv):
     return 0
 
 
+# [LOCAL-EXT-HOOK-BEGIN]
+if __import__("os").environ.get("NISHI_UPSTREAM_PURE") != "1":
+    if __package__:
+        from . import local_retrieve_ext
+    else:
+        import local_retrieve_ext
+    local_retrieve_ext.install(sys.modules[__name__])
+# [LOCAL-EXT-HOOK-END]
 if __name__ == "__main__":
     sys.exit(main(sys.argv))

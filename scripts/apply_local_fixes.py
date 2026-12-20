@@ -7,6 +7,8 @@
 3. 校准 README.md 与 index.html 中滞后的统计数字（72 篇内经、243 条分类叙事、当前版本号）。
 4. 扫描 modules/04、05、08 的真实标题行号，自动校准 SKILL.md 中 G / G2 / G2b 篇目导航表的行号偏移，并替换残留的 486/490/491 失效行号引用。
 5. 清理医案与模块文本中混入的 OCR 异常控制/乱码字符（U+0600–U+06FF、U+0800–U+083F、U+FFFD），恢复检索词切分准确性。
+6. 在检索器 CLI 入口前恢复唯一的本地扩展钩子。
+7. 按语义锚点恢复本地五步问答协议，再校准篇目导航。
 
 用法：
     python3 scripts/apply_local_fixes.py          # 执行幂等修复
@@ -22,6 +24,11 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+if __package__:
+    from .local_skill_patches import apply_skill_patches
+else:
+    from local_skill_patches import apply_skill_patches
+
 ROOT = Path(__file__).resolve().parents[1]
 SPDX_MULAN_URL = "https://spdx.org/licenses/MulanPSL-2.0.html"
 OCR_GARBAGE_RE = re.compile(r"[\u0600-\u06ff\u0800-\u083f\ufffd]+")
@@ -29,6 +36,15 @@ NARRATIVE_ID_RE = re.compile(r"^### (\d+)\..*\r?\n- \*\*日期", re.M)
 TABLE_ID_RE = re.compile(r"^\|\s*(\d+)\s*\|", re.M)
 NEIJING_HEADING_RE = re.compile(r"^## 【人纪·黄帝内经】", re.M)
 STALE_RULE_REF = "强制步骤3【必须落到方】、第8条【方剂完整性铁律】及第12条【引用原文禁默写】"
+RETRIEVER_HOOK = """# [LOCAL-EXT-HOOK-BEGIN]
+if __import__("os").environ.get("NISHI_UPSTREAM_PURE") != "1":
+    if __package__:
+        from . import local_retrieve_ext
+    else:
+        import local_retrieve_ext
+    local_retrieve_ext.install(sys.modules[__name__])
+# [LOCAL-EXT-HOOK-END]
+"""
 
 
 def _read_raw(path: Path) -> tuple[str, str]:
@@ -310,10 +326,12 @@ def fix_skill_navigation_and_refs(root: Path, check_only: bool, changed: list[st
     skill_path = root / "SKILL.md"
     if not skill_path.is_file():
         return
-    old_raw, nl = _read_raw(skill_path)
-    g_map, g2_map, g2b_map = compute_expected_navigation_lines(root, old_raw)
-
+    old_raw, _ = _read_raw(skill_path)
     new_raw = old_raw
+    # 独立的篇目导航测试文本不含技能协议。正式仓库必须严格检查所有锚点。
+    if (root / "scripts/nishi_retrieve.py").is_file() or "name: nihaixia" in old_raw:
+        new_raw = apply_skill_patches(new_raw)
+    g_map, g2_map, g2b_map = compute_expected_navigation_lines(root, new_raw)
 
     # 1. 更新 G. 金匮篇目导航行号
     if "## G. 金匮篇目导航" in new_raw and "## G2. 黄帝内经篇目导航" in new_raw:
@@ -391,8 +409,28 @@ def fix_ocr_garbage(root: Path, manifest: dict, check_only: bool, changed: list[
         _write_if_changed(path, old_raw, new_raw, check_only, changed, root)
 
 
+def ensure_retriever_hook(root: Path, check_only: bool, changed: list[str]) -> None:
+    """只替换哨兵包住的代码。锚点漂移、哨兵残缺时停止，避免覆盖上游逻辑。"""
+    path = root / "scripts/nishi_retrieve.py"
+    if not path.is_file():  # 允许只含内容的测试仓库
+        return
+    raw, nl = _read_raw(path)
+    begin, *_, end = RETRIEVER_HOOK.splitlines()
+    block = rf"^{re.escape(begin)}\r?\n.*?^{re.escape(end)}\r?\n"
+    if raw.count(begin) != raw.count(end) or raw.count(begin) > 1:
+        raise ValueError(f"{path} 扩展哨兵数量异常，请检查冲突")
+    clean = re.sub(block, "", raw, flags=re.S | re.M)
+    anchors = list(re.finditer(r"""^if __name__ == ["']__main__["']: *\r?$""", clean, re.M))
+    if begin in clean or end in clean or len(anchors) != 1:
+        raise ValueError(f"{path} 主入口或扩展哨兵已变化，未写入")
+    offset = anchors[0].start()
+    new = clean[:offset] + RETRIEVER_HOOK.replace("\n", nl) + clean[offset:]
+    _write_if_changed(path, raw, new, check_only, changed, root)
+
+
 def apply_all_fixes(root: Path = ROOT, check_only: bool = False) -> list[str]:
     changed: list[str] = []
+    ensure_retriever_hook(root, check_only, changed)
     manifest = sync_manifest_and_runtime(root, check_only, changed)
     fix_dead_links(root, check_only, changed)
     fix_public_stats(root, manifest, check_only, changed)

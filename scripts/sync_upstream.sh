@@ -3,7 +3,7 @@
 #
 # 用法：
 #   ./scripts/sync_upstream.sh                # 拉取 upstream/main -> 变基当前维护分支 -> 自动修复 -> 全量校验
-#   ./scripts/sync_upstream.sh --auto-theirs  # 变基冲突时对上游高频排版文件自动采用上游版本，再重打幂等修复
+#   ./scripts/sync_upstream.sh --auto-theirs  # 文档及检索器冲突采用上游版本，再重打幂等修复和钩子
 #   ./scripts/sync_upstream.sh --verify-only  # 不联网拉取，仅在本地执行幂等修复 + 全套双层回归校验
 
 set -euo pipefail
@@ -39,6 +39,7 @@ run_verification_gates() {
 
   echo "==> [2/4] 运行离线内容完整性检查 (check_content_integrity.py)..."
   python3 scripts/check_content_integrity.py
+  python3 scripts/build_differential_cards.py --check
 
   echo "==> [3/4] 运行工程治理单元测试 (unittest)..."
   python3 -m unittest discover -s tests -v
@@ -51,13 +52,16 @@ run_verification_gates() {
     scripts/test_formula_coverage.py \
     scripts/test_source_discipline.py \
     scripts/test_oral_hints.py; do
-    if [[ -f "$suite" ]]; then
-      python3 "$suite" >/dev/null
-      echo "    PASS: $suite"
-    fi
+    python3 "$suite" >/dev/null
+    echo "    PASS: $suite"
   done
   echo "==> 全部校验与回归门禁通过！"
 }
+
+if [[ "$MAINT_BRANCH" == "$UPSTREAM_BRANCH" || "$(git branch --show-current)" == "$UPSTREAM_BRANCH" ]]; then
+  echo "镜像分支只允许快进。请从维护分支运行，以免写入本地补丁。" >&2
+  exit 1
+fi
 
 if [[ "$VERIFY_ONLY" -eq 1 ]]; then
   run_verification_gates
@@ -86,22 +90,28 @@ if [[ "$MAINT_BRANCH" != "$UPSTREAM_BRANCH" ]]; then
   git checkout "$MAINT_BRANCH"
   if ! git rebase "$UPSTREAM_BRANCH"; then
     if [[ "$AUTO_THEIRS" -eq 1 ]]; then
-      echo "==> 检测到变基冲突，启用 --auto-theirs 自动采用上游高频文档版本后重打修复..."
-      while [[ -d ".git/rebase-merge" || -d ".git/rebase-apply" ]]; do
-        CONFLICTS="$(git diff --name-only --diff-filter=U)"
-        for f in $CONFLICTS; do
+      echo "==> 采用上游文档和检索器，变基完成后由 apply_local_fixes.py 恢复补丁和钩子..."
+      while true; do
+        if git diff --quiet --diff-filter=U; then
+          echo "变基失败但没有可自动处理的冲突，请检查 Git 输出。" >&2
+          exit 1
+        fi
+        while IFS= read -r -d '' f; do
           case "$f" in
-            README*.md|README*.MD|index.html|SKILL.md|distilled_cases.md|cases/*.md|modules/*.md|release_notes/*.md)
-              git checkout --theirs "$f"
-              git add "$f"
+            README*.md|README*.MD|index.html|SKILL.md|distilled_cases.md|cases/*.md|modules/*.md|release_notes/*.md|scripts/nishi_retrieve.py)
+              # rebase 时 ours 是上游基底，theirs 是正在重放的本地提交。
+              git checkout --ours -- "$f"
+              git add -- "$f"
               ;;
             *)
               echo "存在核心脚本冲突需人工确认: $f" >&2
               exit 1
               ;;
           esac
-        done
-        GIT_EDITOR=true git rebase --continue || true
+        done < <(git diff --name-only --diff-filter=U -z)
+        if GIT_EDITOR=true git rebase --continue; then
+          break
+        fi
       done
     else
       echo "变基存在冲突。可手工解决，或执行 git rebase --abort 后用 './scripts/sync_upstream.sh --auto-theirs' 自动接收上游文档并重打补丁。" >&2

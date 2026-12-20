@@ -1,0 +1,106 @@
+[
+  {
+    "kind": "same_disease", "shared": "肾结石",
+    "formulas": ["猪苓汤", "小柴胡汤"],
+    "sources": [
+      {"case": 658, "quote": "肾结石，右侧较大"},
+      {"case": 164, "quote": "肾结石，少阳症"}
+    ]
+  },
+  {
+    "kind": "same_disease", "shared": "肺积水",
+    "formulas": ["十枣汤", "泽漆汤"],
+    "sources": [
+      {"case": 19, "quote": "十枣汤证，脉大又数"},
+      {"case": 920, "quote": "咳嗽/肺积水（泽漆汤证）"}
+    ]
+  },
+  {
+    "kind": "same_disease", "shared": "心血不足",
+    "formulas": ["炙甘草汤", "黄连阿胶汤"],
+    "sources": [
+      {"case": 307, "quote": "心血不足"},
+      {"case": 308, "quote": "心血不足，心阳不足且中焦有水饮"}
+    ]
+  },
+  {
+    "kind": "followup",
+    "formulas": ["十枣汤", "射干麻黄汤"],
+    "sources": [
+      {"case": 21, "quote": "服十枣汤后积水位置改变"},
+      {"case": 21, "quote": "十枣汤证转射干麻黄汤证"}
+    ]
+  },
+  {
+    "kind": "followup",
+    "formulas": ["真武汤"],
+    "sources": [
+      {"case": 1248, "quote": "真武汤，服用后焦虑好了，昏眩在第二诊加重剂 量后就好了"},
+      {"case": 1248, "quote": "好转，只是仍有一点心悸，因此我在真武汤中增加桂枝与甘草，治疗心悸动。"}
+    ]
+  },
+  {
+    "kind": "followup",
+    "formulas": ["猪苓汤"],
+    "sources": [
+      {"case": 888, "quote": "第一天夜晚即能安睡"},
+      {"case": 888, "quote": "第二天小便时，有沙状细碎之物排出，自此，腰际不舒，宛然若失"}
+    ]
+  },
+  {
+    "kind": "followup",
+    "formulas": ["柴胡桂枝汤"],
+    "sources": [
+      {"case": 1009, "quote": "【柴胡桂枝汤，（倪师特别叮咛加重柴胡）、再加厚朴、杏仁】"},
+      {"case": 1009, "quote": "病人自诉现下已无恶寒之症，有汗，不喜吹到风，鼻中感到酸而干，咳嗽，痰白稀，躺下咳甚，有气上冲感。"}
+    ]
+  },
+  {
+    "kind": "followup",
+    "formulas": ["真武汤"],
+    "sources": [
+      {"case": 83, "quote": "合前方药为真武汤治睡前头晕"},
+      {"case": 83, "quote": "体力好转, 耳鸣仍有, 晕好转 双侧小腹肝经痛减轻, 压则紧"}
+    ]
+  },
+  {
+    "kind": "followup",
+    "formulas": ["大承气汤"],
+    "sources": [
+      {"case": 390, "quote": "厥阴证寒热夹杂 并大承气汤证"},
+      {"case": 390, "quote": "二日前诊视，今日回诊服了二次药。 服药后大便一次，仍有恶心感，背痛减轻，可以平躺"}
+    ]
+  },
+  {
+    "kind": "followup",
+    "formulas": ["炙甘草汤"],
+    "sources": [
+      {"case": 904, "quote": "往后以炙甘草汤加芩连为主加减。"},
+      {"case": 904, "quote": "患者自述，心跳回复正常70-80,体重增加3-4公斤，自觉已痊愈。"}
+    ]
+  },
+  {
+    "kind": "followup",
+    "formulas": ["麻黄加术汤"],
+    "sources": [
+      {"case": 857, "quote": "同前（皮下积湿，汗未发透），但气虚"},
+      {"case": 857, "quote": "现在右侧牙龈酸，服前方后有一点恶心"}
+    ]
+  },
+  {
+    "kind": "followup",
+    "formulas": ["四逆汤"],
+    "sources": [
+      {"case": 352, "quote": "极热药物（四逆汤意）"},
+      {"case": 352, "quote": "二诊时热退大半，可安眠，腋下委中出汗"}
+    ]
+  },
+  {
+    "kind": "followup",
+    "formulas": ["大承气汤"],
+    "sources": [
+      {"case": 738, "quote": "大承气汤为主的复方"},
+      {"case": 738, "quote": "服药后每天大便，头痛排便后立刻消失"}
+    ]
+  }
+]

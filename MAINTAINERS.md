@@ -33,8 +33,20 @@
 - `python3 scripts/check_content_integrity.py` + `unittest`：校验清单契约、本地链接、连续编号、导航表行号零偏移、编码零乱码。
 - `python3 scripts/nishi_retrieve.py --selftest` 及 `scripts/test_*.py`：确保上游 14 项检索器自检与 5 套召回/剂量/考据回归 100% 通过。
 
-### 3. 本地 Agent 目录软链部署
+### 3. 本地检索扩展与离线对账
+
+检索器只保留由 `apply_local_fixes.py` 注入的 8 行钩子。变基时 `--auto-theirs` 对检索器和列明的文档选择上游基底（Git rebase 的 `--ours`），再由校验流程恢复钩子。复核自动修复产生的工作树差异后再提交。若主入口变动或哨兵残缺，先核对上游实现。
+
+`NISHI_UPSTREAM_PURE=1` 跳过扩展。改动检索时，先运行离线校验，再执行 `python3 scripts/ab_compare_upstream.py`。该命令核对 55 题净命中、口语严格题、14 道方名支持、18 道前八直接召回及单次延迟。研究账本只追加摘要，完整明细覆盖写到已忽略的 `runs/ab-latest-detail.json`。另用 `NISHI_OPT_006=0` 复跑可确认直接证据不依赖附加区微卡。开关、失败样本和退役流程见[本地研究记录](local_research/README.md)。
+
+### 4. 本地 Agent 目录软链部署
 使用符号链接代替复制目录，仓库同步后本地 Agent 即刻生效：
 ```bash
 ln -sfn /Users/zyb/go/src/github/nihaixia ~/.codex/skills/nihaixia
 ```
+
+### 5. 本地检索资料与问答协议
+
+- 组合口语规则和微卡只读本地增量数据。用 `python3 scripts/check_local_aliases.py` 核对来源和 55 题逐项反事实。微卡由 `python3 scripts/build_differential_cards.py` 生成，常规门禁执行 `--check`，发现原文或输出漂移时先核实条号、医案与引文。
+- 技能正文由 `scripts/local_skill_patches.py` 通过 `apply_local_fixes.py` 按锚点恢复。补丁区原文改变时先审阅语义差异，保留原有限制，再更新该段及测试。修复入口会重新校准 95 处模块导航。
+- `python3 scripts/eval_runner_local.py --judge` 只打印匿名对抗题，带 `--answers DIR` 时读取本地匿名 JSON 复评。判据和样本限制见[研究台账](local_research/INDEX.md)。

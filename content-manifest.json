@@ -53,6 +53,10 @@
   ],
   "retriever_files": [
     "scripts/nishi_retrieve.py",
+    "scripts/local_retrieve_ext.py",
+    "data/local/collision_guard.json",
+    "data/local/symptom_alias_overlay.json",
+    "data/local/differential_cards.json",
     "data/classic_index.json.gz",
     "data/acupoints.json",
     "data/acupuncture.json",
